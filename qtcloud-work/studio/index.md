@@ -1,6 +1,6 @@
 # qtcloud-work Studio 软件工程档案
 
-qtcloud-work Studio 是量潮知识工作云的工作台，包名 `qtcloud_work_studio`，Flutter Web 编写，当前版本 0.1.0，是知识工作云的图形界面入口。源码位于 quanttide-work 仓库 `apps/qtcloud-work/src/studio`。一条底线：界面上出现的东西，命令行里都做得到；命令行里没有的动作，这里也不出现。
+qtcloud-work Studio 是量潮办公云的工作台，包名 `qtcloud_work_studio`，Flutter Web 编写，当前版本 0.1.0，是办公云的图形界面入口。源码位于 quanttide-work 仓库 `apps/qtcloud-work/src/studio`。一条底线：界面上出现的东西，命令行里都做得到；命令行里没有的动作，这里也不出现。
 
 ## 界面与状态
 

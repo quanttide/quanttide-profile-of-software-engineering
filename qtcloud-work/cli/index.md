@@ -1,6 +1,6 @@
 # qtcloud-work CLI 软件工程档案
 
-qtcloud-work CLI 是量潮知识工作云的命令行工具，crate 名 `qtcloud-work-cli`，二进制名 `qtcloud-work`，Rust 编写，当前版本 0.1.0-beta.2，发布于 crates.io。它把知识工作做成可执行的编排：工作流定义干什么，工单记这一趟怎么走，判据判算不算完。源码位于 quanttide-work 仓库 `apps/qtcloud-work/src/cli`。
+qtcloud-work CLI 是量潮办公云的命令行工具，crate 名 `qtcloud-work-cli`，二进制名 `qtcloud-work`，Rust 编写，当前版本 0.1.0-beta.2，发布于 crates.io。它把知识工作做成可执行的编排：工作流定义干什么，工单记这一趟怎么走，判据判算不算完。源码位于 quanttide-work 仓库 `apps/qtcloud-work/src/cli`。
 
 ## 定位
 
