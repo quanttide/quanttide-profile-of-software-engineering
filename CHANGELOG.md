@@ -9,14 +9,6 @@
 ### Changed
 - 补充 qtclass 文档中的五端说明与边界内容，并同步完善相关索引
 
-## [Unreleased]
-
-### Added
-- 新增 qtcloud-course 与 qtcloud-learn 的软件工程档案（各 index + provider 分篇），收录领域模型、教学层与研发循环、关联设计、可见性与边界、作品托管机制、术语改名前案与未决
-
-### Changed
-- qtclass 档案按五端重写总览，新增 provider（关联设计与判断）与 studio（架构决议）两篇
-
 ## [0.1.0] - 2026-12-31
 
 ### Added
