@@ -12,6 +12,8 @@ project:
       children:
         - file: qtclass/index.md
         - file: qtclass/site.md
+        - file: qtclass/provider.md
+        - file: qtclass/studio.md
     - title: qtcloud-asset
       children:
         - file: qtcloud-asset/index.md

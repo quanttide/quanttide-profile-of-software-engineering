@@ -1,51 +1,60 @@
 # 量潮课堂软件工程档案
 
-qtclass 是量潮课堂应用，面向学员提供课程展示与课堂学习能力，由展示站（Site）、课堂管理与互动播放器（Studio）、集成层（Provider）三个组件构成，课程内容与学习记录分别由课程云（qtcloud-course）与学习云（qtcloud-learn）承载。
+qtclass 是量潮课堂应用，面向学校、企业与实训基地等有组织的实践教学场景，连接课程、招生、班级、学习过程与成果展示。课程内容与验收标准由课程云（qtcloud-course）定义，班级、报名、学习进度与学员作品由学习云（qtcloud-learn）记账，身份接入量潮身份云（qtcloud-auth），支付经支付云（qtcloud-pay）代理。源码位于 quanttide/qtclass。
 
 ## 系统架构
 
 ```
-Site (React SPA)              Studio (Flutter Web)
- 课程体系 / 教案 / 学习档案      课堂管理 + 互动播放器
- （静态 markdown 副本）           │
-                                 ▼
-                         Provider (Go，集成层，规划中)
-                            │              │
-                            ▼              ▼
-                    qtcloud-course    qtcloud-learn
-                  （内容与标准事实源）    （完成记录）
+Site (React)    Lite (React)    Studio (Flutter)    CLI (Rust)
+ 展示站          学员站           生产与管理工作台      跨服务调用方
+    │              │                   │                │
+    └──────────────┴─────────┬─────────┴────────────────┘
+                     Provider (Go)
+                        │         │
+                        ▼         ▼
+          qtcloud-course    qtcloud-learn
+         （内容与验收标准）  （班级/报名/进度/作品）
 ```
 
-Site 是纯静态展示站：课程体系、生产实习教案与学习档案（训练营/任务）以仓库内 markdown 呈现，不依赖后端；Studio 通过 Provider 聚合课程云内容并回写学习云完成记录，接入 qtcloud-auth 登录。Provider 不设独立存储，课程云定义内容与标准、学习云只记账，应用层零关联表（ID 同源直连，见 `docs/dev-guide/provider.md`）。
+五端由一个服务端撑起：Site 是纯静态展示站（课堂介绍、标准课招生、校企定制合作）；Lite 是学员站（匿名读课程与课时，登录后报名、看学习进度与学员作品、钱包与常见问题）；Studio 是生产与管理工作台（课程、班级管理与内容预览），不承担学员消费体验；Provider 是客户端唯一依赖的服务端，聚合课程云与学习云、验签身份、代理支付；CLI 是跨服务调用方的骨架。qtclass 不设自有存储、不设侧车——课程 / 课时 / 示例归课程云，班级（含展示投影）与报名归学习云，应用层零关联表，跨云只按 ID 同源直连。
 
 ## 组件与技术栈
 
 | 组件 | 语言与框架 | 职责 |
 |:--|:--|:--|
-| Site | React 19，TypeScript，Vite，React Router | 课程体系展示、生产实习教案、学习档案（训练营/任务）浏览 |
-| Studio | Flutter | 课堂管理 + 互动播放器，学员端登录与进度/立项 |
-| Provider | Go（规划中） | 学员端集成层：播放器数据组装、完成记录回写 |
+| Site | React，Vite | 招生门面：课堂介绍、标准课招生、校企定制合作、实训基地模式 |
+| Lite | React，Vite | 学员站：匿名读内容，登录后报名、学习进度、学员作品、钱包与常见问题 |
+| Studio | Flutter | 生产与管理工作台：课程、班级管理与内容预览 |
+| Provider | Go | 数据面：聚合课程云与学习云、身份验签、支付代理；客户端唯一依赖的服务端 |
+| CLI | Rust | 骨架，跨服务调用方（经网关 `/qtclass`） |
 
 ## 课程体系
 
-- **理论课**：微专业（如量潮大数据微专业）、班级（浙理班级、社会招生班级）
-- **实践课**：实训基地（如量潮实训基地）、训练营（大数据训练营、CEO 助理训练营、VIP 训练营）
-- **学生类型**：付费学员（免审核购买课程和实训）、VIP 学员（免审核任何课程）、免费学员（需通过选拔和阶段性考核）
+- **课程**：课程是课堂组织教学供给的基本单位；学什么、按什么顺序学、以什么标准判定学会由课程云定义，课堂端只组织正在开设的课程并连接课程与班级
+- **班级**：课程落到具体期次的教学组织，班级标有招生中 / 进行中 / 已结课；班级、报名与学习进度由学习云维护
+- **学习与作品**：学习以班级为中心组织，班级布置作业，学员按课时推进学习；作业属于班级，作品属于作业，公开只读展示
 
 ## 工程实践
 
-质量门禁按组件各自执行：Site 用 ESLint 与 `tsc -b`（构建前类型检查），Studio 用 `flutter analyze` 与 `dart format`，Provider 用 `go vet` 与 `go test`（质量门禁 job 前置，不过不构建镜像）。
+质量门禁按组件各自执行：Provider 用 `go vet` 与 `go test`，Lite 用 vitest 与 `tsc --noEmit`，Studio 用 `flutter analyze` 与 `flutter test`。测试分三档：单元 / 组件测试、provider–lite 端到端集成（起真栈，校验内容载荷与渲染，夹具一律合成数据，不拿线上数据当夹具）、Studio 界面走查。
 
-部署与运维遵循平台统一命名：Site 部署 `class.quanttide.com`，Studio 部署 `studio.class.quanttide.com`；Provider 为阿里云函数计算（FC），Terraform 管理基础设施（`manifests/terraform/`，状态键 `qtclass/terraform.tfstate`）。发布管道按 scope 分离：`deploy-site.yml` / `deploy-studio.yml` / `deploy-provider.yml`，标签命名 `studio/vX.Y.Z`、`site/vX.Y.Z` 子包级与仓库级 `vX.Y.Z` 并存。
+部署与运维遵循平台统一命名：Site 部署 `class.quanttide.com`，Lite 部署 `lite.class.quanttide.com`，Studio 部署 `studio.class.quanttide.com`，文档站 `docs.class.quanttide.com`；Provider 为阿里云函数计算（FC），Terraform 管理基础设施。发布按 scope 分离，标签命名 `site/vX.Y.Z`、`lite/vX.Y.Z`、`provider/vX.X.X` 等子包级与仓库级 `vX.Y.Z` 并存。
 
 ## 权限与安全模型
 
-Site 为公开展示站，无登录；学员端登录在 Studio 侧：接入 qtcloud-auth password token 接口，token 持久化到 `shared_preferences`，请求自动携带 `Authorization: Bearer <token>`，缺 token 时引导登录。
+权限事实源分三层，不另建独立权限系统：身份云负责「你是谁、属于哪个组织」（身份、登录、全局管理员、组织成员关系）；qtclass provider 负责「你在这个业务对象中是什么角色」（课程负责人、课程编辑者、班级教师、班级学员、评审者）；业务 API 负责「你能不能执行这次操作」（按对象与动作校验）。全局 `role=admin` 不演化成所有业务对象的通用管理员权限。
+
+学员端登录在 Lite 与 Studio 侧接入 qtcloud-auth，令牌经 `Authorization: Bearer` 携带；Site 为公开展示站，无登录。配置归管理员、教学归教师、课程创作独立授权——课程编辑权不天然等于教师身份。
 
 ## 当前状态
 
-组件成熟度不均衡：Studio 最完整（v0.1.9，正式版，课堂管理与播放器已接入生产实习内容）；Site 处于预发布（v0.1.2-beta.3，课程体系 + 教案 + 学习档案）；Provider 规划中（Phase 1 服务骨架与 FC 部署管道完成，Phase 2 播放器数据组装完成，完成回写待落地）。Site 文档体系 v0.1.x 对齐阶段，BRD/PRD 待补齐。
+上下文：provider 提供内容接口（课程目录、`/content` 学年载荷、班级）、学员作品稳定只读接口（作品集、两级档案、内容流式代理）、身份与报名接口、支付代理与健康检查；对外未提供的能力为播放器数据、学员专属作品视图、课程内容编辑。
+
+组件成熟度不均衡：Provider 与 Lite 已承载班级—作业—作品主线并上线内容与作品稳定接口；Studio 已收拢为生产与管理工作台（课程、班级、内容预览首期只读资产视图）；Site 文档体系对齐中，BRD / PRD 待补齐。整体判定与未决见 [provider.md](./provider.md) 与 [studio.md](./studio.md)。
 
 ## 演化路线图
 
-Site 侧（`src/site/ROADMAP.md`）：v0.2.0 补课程内容展示、搜索、进度跟踪与登录；v0.3.0 加视频播放、作业、讨论区与证书；v1.0.0 成为完整课程学习平台。Provider 侧（`src/provider/ROADMAP.md`）：v0.1 完成骨架、播放器组装与完成回写，验收标准为「同源直连」——不建任何跨域关联表。
+- **用例是主线**：先把「班级报名」写成一个被定义过的用例（谁可以报名、班级状态与名额费用、报名与订单支付的关系、报名后的成员可见性、失败与退课补偿、重复报名语义），再按用例补缺口
+- 顺次：作业与作品归属透传（等学习云数据）→ 字段溯源表与 `ContentVersion` 正名 → 权限与 Source 接口收口
+- Lite 侧：学习以班级为中心组织作业、以作业为中心组织作品；全站作品集与作品墙取消，班级 / 作业 / 作品公开只读
+- 发布与既定口径：内容写入面归课程云，qtclass 对课程内容只读；不建任何跨域关联表
