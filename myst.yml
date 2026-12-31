@@ -24,6 +24,10 @@ project:
       children:
         - file: qtcloud-auth/index.md
         - file: qtcloud-auth/models.md
+    - title: qtcloud-course
+      children:
+        - file: qtcloud-course/index.md
+        - file: qtcloud-course/provider.md
     - title: qtcloud-execute
       children:
         - file: qtcloud-execute/index.md
@@ -32,6 +36,10 @@ project:
         - file: qtcloud-execute/cli.md
         - file: qtcloud-execute/auth.md
         - file: qtcloud-execute/pay.md
+    - title: qtcloud-learn
+      children:
+        - file: qtcloud-learn/index.md
+        - file: qtcloud-learn/provider.md
     - title: qtcloud-pay
       children:
         - file: qtcloud-pay/index.md
