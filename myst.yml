@@ -1,0 +1,47 @@
+version: 1
+project:
+  title: 量潮软件工程工作档案
+  description: 软件工程领域的工作档案：软件工程师、团队与组织的档案
+  keywords: [量潮, 软件工程, 档案]
+  authors:
+    - name: 量潮科技
+  license: CC-BY-4.0
+  toc:
+    - file: README.md
+    - title: qtclass
+      children:
+        - file: qtclass/index.md
+        - file: qtclass/site.md
+    - title: qtcloud-asset
+      children:
+        - file: qtcloud-asset/index.md
+        - file: qtcloud-asset/studio/models.md
+        - file: qtcloud-asset/cli/models.md
+        - file: qtcloud-asset/provider/models.md
+    - title: qtcloud-auth
+      children:
+        - file: qtcloud-auth/index.md
+        - file: qtcloud-auth/models.md
+    - title: qtcloud-execute
+      children:
+        - file: qtcloud-execute/index.md
+        - file: qtcloud-execute/studio.md
+        - file: qtcloud-execute/provider.md
+        - file: qtcloud-execute/cli.md
+        - file: qtcloud-execute/auth.md
+        - file: qtcloud-execute/pay.md
+    - title: qtcloud-pay
+      children:
+        - file: qtcloud-pay/index.md
+        - file: qtcloud-pay/models.md
+        - file: qtcloud-pay/voucher.md
+    - title: qtcloud-work
+      children:
+        - file: qtcloud-work/cli.md
+    - title: quanttide-learn-toolkit
+      children:
+        - file: quanttide-learn-toolkit/models.md
+site:
+  template: book-theme
+  options:
+    folders: true
